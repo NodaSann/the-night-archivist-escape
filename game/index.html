@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Night Archivist — Escape the Workshop</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header id="hud" role="banner">
+      <div class="hud-brand">
+        <span class="brand-crest" aria-hidden="true">⚙</span>
+        <div class="brand-titles">
+          <h1 class="game-title">The Night Archivist</h1>
+          <span class="game-subtitle">Vance Horology &amp; Archive</span>
+        </div>
+      </div>
+
+      <div class="hud-objective" aria-live="polite">
+        <span class="objective-tag">OBJECTIVE</span>
+        <span id="objective-text">Search the workshop for a way to unlock the writing desk.</span>
+      </div>
+
+      <div class="hud-controls">
+        <div class="hud-timer" title="Elapsed Time">
+          <span class="timer-dot" aria-hidden="true"></span>
+          <span id="timer-display">00:00</span>
+        </div>
+        <button id="btn-hint" class="hud-btn" type="button" title="Request a hint (H)">
+          Hint <kbd>H</kbd>
+        </button>
+        <button id="btn-restart" class="hud-btn" type="button" title="Restart game (R)">
+          Restart <kbd>R</kbd>
+        </button>
+        <button id="btn-sound" class="hud-btn" type="button" aria-pressed="true" title="Toggle sound and rain ambience">
+          Sound: On
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Room Stage & Modal Panels -->
+    <main id="stage-wrap">
+      <div id="canvas-frame">
+        <canvas id="room-canvas" width="1280" height="632" aria-label="The Night Archivist workshop room"></canvas>
+        <div id="hotspot-tooltip" class="hidden" role="status" aria-live="off"></div>
+
+        <!-- Centered Modal Overlay Backdrop (Room remains visible around panels) -->
+        <div id="panel-backdrop" class="hidden" role="dialog" aria-modal="true">
+
+          <!-- Archivist's Note Panel -->
+          <section id="panel-note" class="modal-panel paper-panel hidden" aria-labelledby="note-title">
+            <div class="panel-header">
+              <span class="panel-kicker">DESK DRAWER DOCUMENT</span>
+              <h2 id="note-title">The Archivist's Note</h2>
+              <button class="panel-close" data-close-panel type="button" aria-label="Close panel">✕</button>
+            </div>
+            <div class="parchment-body">
+              <p class="parchment-salutation">To my successor,</p>
+              <p>
+                Should the midnight latch find this workshop sealed, remember how I set my locks.
+                The <strong>floor safe</strong> remembers the exact <strong>hour and minute the shop closed</strong>—look up when the rain taps the glass.
+              </p>
+              <p>
+                And if you doubt the order of the folios, shine the <strong>violet torch</strong> where the warm desk lamp cannot reach, along the <strong>dark wainscot above the desk</strong>.
+              </p>
+              <p class="parchment-signature">— H. Vance, Master Horologist</p>
+            </div>
+            <div class="panel-footer">
+              <span class="panel-hint-tag">Press Esc or click Close to return to the room</span>
+              <button class="brass-btn" data-close-panel type="button">Return to Room</button>
+            </div>
+          </section>
+
+          <!-- Ledger Page Panel -->
+          <section id="panel-ledger" class="modal-panel paper-panel hidden" aria-labelledby="ledger-title">
+            <div class="panel-header">
+              <span class="panel-kicker">VAULT REGISTRY FOLIO</span>
+              <h2 id="ledger-title">Exit Cipher Ledger</h2>
+              <button class="panel-close" data-close-panel type="button" aria-label="Close panel">✕</button>
+            </div>
+            <div class="parchment-body">
+              <p class="ledger-intro">
+                To unseal the workshop exit keypad, read the gilt numeral stamped on each coloured archive spine in this exact order:
+              </p>
+              <ol class="colour-sequence">
+                <li>
+                  <span class="swatch swatch-emerald"></span>
+                  <span class="seq-name">1. EMERALD</span>
+                  <span class="seq-note">First digit</span>
+                </li>
+                <li>
+                  <span class="swatch swatch-crimson"></span>
+                  <span class="seq-name">2. CRIMSON</span>
+                  <span class="seq-note">Second digit</span>
+                </li>
+                <li>
+                  <span class="swatch swatch-cobalt"></span>
+                  <span class="seq-name">3. COBALT</span>
+                  <span class="seq-note">Third digit</span>
+                </li>
+                <li>
+                  <span class="swatch swatch-amber"></span>
+                  <span class="seq-name">4. AMBER</span>
+                  <span class="seq-note">Fourth digit</span>
+                </li>
+              </ol>
+              <p class="ledger-footnote">Check the tall archive bookshelf on the left wall for the four numbered spines.</p>
+            </div>
+            <div class="panel-footer">
+              <span class="panel-hint-tag">Re-open anytime from Inventory</span>
+              <button class="brass-btn" data-close-panel type="button">Return to Room</button>
+            </div>
+          </section>
+
+          <!-- UV Torch Wall Reveal Panel -->
+          <section id="panel-uv" class="modal-panel uv-panel hidden" aria-labelledby="uv-title">
+            <div class="panel-header">
+              <span class="panel-kicker">ULTRAVIOLET FLUORESCENCE</span>
+              <h2 id="uv-title">Hidden Phosphor Writing</h2>
+              <button class="panel-close" data-close-panel type="button" aria-label="Close panel">✕</button>
+            </div>
+            <div class="uv-surface">
+              <div class="uv-beam-glow" aria-hidden="true"></div>
+              <p class="uv-caption">Beneath the violet beam, invisible phosphor ink flares across the dark panelling above the desk:</p>
+              <div class="uv-inscription">
+                <div class="uv-inscription-header">IV-FOLIO EXIT SEQUENCE</div>
+                <div class="uv-order-row">
+                  <span class="uv-token uv-emerald">I. EMERALD</span>
+                  <span class="uv-arrow">→</span>
+                  <span class="uv-token uv-crimson">II. CRIMSON</span>
+                  <span class="uv-arrow">→</span>
+                  <span class="uv-token uv-cobalt">III. COBALT</span>
+                  <span class="uv-arrow">→</span>
+                  <span class="uv-token uv-amber">IV. AMBER</span>
+                </div>
+                <div class="uv-inscription-sub">“Read the gilt numbers along the bookshelf spines in this order.”</div>
+              </div>
+            </div>
+            <div class="panel-footer">
+              <span class="panel-hint-tag">The UV inscription now remains glowing on the wall</span>
+              <button class="brass-btn" data-close-panel type="button">Return to Room</button>
+            </div>
+          </section>
+
+          <!-- Floor Safe Dial Panel -->
+          <section id="panel-safe" class="modal-panel brass-panel hidden" aria-labelledby="safe-title">
+            <div class="panel-header">
+              <span class="panel-kicker">CAST-IRON FLOOR VAULT</span>
+              <h2 id="safe-title">Combination Tumbler Dial</h2>
+              <button class="panel-close" data-close-panel type="button" aria-label="Close panel">✕</button>
+            </div>
+            <div class="instrument-body">
+              <p class="instrument-prompt">Set all four brass tumblers (HH : MM), then turn the bolt latch to open.</p>
+              <div class="dial-chassis" id="safe-dial-chassis">
+                <div class="dial-wheel-group" data-wheel-index="0">
+                  <span class="wheel-label">H₁</span>
+                  <button class="wheel-step" data-wheel-step="0" data-delta="1" type="button" aria-label="Increase first digit">▲</button>
+                  <button class="wheel-drum active" data-wheel-drum="0" type="button" aria-label="First digit wheel">0</button>
+                  <button class="wheel-step" data-wheel-step="0" data-delta="-1" type="button" aria-label="Decrease first digit">▼</button>
+                </div>
+                <div class="dial-wheel-group" data-wheel-index="1">
+                  <span class="wheel-label">H₂</span>
+                  <button class="wheel-step" data-wheel-step="1" data-delta="1" type="button" aria-label="Increase second digit">▲</button>
+                  <button class="wheel-drum" data-wheel-drum="1" type="button" aria-label="Second digit wheel">0</button>
+                  <button class="wheel-step" data-wheel-step="1" data-delta="-1" type="button" aria-label="Decrease second digit">▼</button>
+                </div>
+                <div class="dial-colon" aria-hidden="true">:</div>
+                <div class="dial-wheel-group" data-wheel-index="2">
+                  <span class="wheel-label">M₁</span>
+                  <button class="wheel-step" data-wheel-step="2" data-delta="1" type="button" aria-label="Increase third digit">▲</button>
+                  <button class="wheel-drum" data-wheel-drum="2" type="button" aria-label="Third digit wheel">0</button>
+                  <button class="wheel-step" data-wheel-step="2" data-delta="-1" type="button" aria-label="Decrease third digit">▼</button>
+                </div>
+                <div class="dial-wheel-group" data-wheel-index="3">
+                  <span class="wheel-label">M₂</span>
+                  <button class="wheel-step" data-wheel-step="3" data-delta="1" type="button" aria-label="Increase fourth digit">▲</button>
+                  <button class="wheel-drum" data-wheel-drum="3" type="button" aria-label="Fourth digit wheel">0</button>
+                  <button class="wheel-step" data-wheel-step="3" data-delta="-1" type="button" aria-label="Decrease fourth digit">▼</button>
+                </div>
+              </div>
+              <div id="safe-feedback" class="instrument-feedback" aria-live="polite">Click wheels, arrows, or type digits 0–9.</div>
+              <div class="instrument-actions">
+                <button id="btn-safe-reset" class="ghost-btn" type="button">Reset</button>
+                <button id="btn-safe-open" class="brass-btn primary-action" type="button">OPEN SAFE</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Exit Door Keypad Panel -->
+          <section id="panel-keypad" class="modal-panel brass-panel hidden" aria-labelledby="keypad-title">
+            <div class="panel-header">
+              <span class="panel-kicker">WORKSHOP EXIT LOCK</span>
+              <h2 id="keypad-title">Brass Numeric Keypad</h2>
+              <button class="panel-close" data-close-panel type="button" aria-label="Close panel">✕</button>
+            </div>
+            <div class="instrument-body">
+              <div class="keypad-bezel" id="door-keypad-bezel">
+                <div class="keypad-screen-row">
+                  <div class="keypad-led" id="keypad-led" aria-hidden="true"></div>
+                  <div class="keypad-display" id="keypad-display" aria-live="polite">_ _ _ _</div>
+                </div>
+                <div class="keypad-grid" role="group" aria-label="Numeric keypad">
+                  <button class="kp-key" data-kp-digit="1" type="button">1</button>
+                  <button class="kp-key" data-kp-digit="2" type="button">2</button>
+                  <button class="kp-key" data-kp-digit="3" type="button">3</button>
+                  <button class="kp-key" data-kp-digit="4" type="button">4</button>
+                  <button class="kp-key" data-kp-digit="5" type="button">5</button>
+                  <button class="kp-key" data-kp-digit="6" type="button">6</button>
+                  <button class="kp-key" data-kp-digit="7" type="button">7</button>
+                  <button class="kp-key" data-kp-digit="8" type="button">8</button>
+                  <button class="kp-key" data-kp-digit="9" type="button">9</button>
+                  <button class="kp-key kp-clear" id="btn-kp-clear" type="button">CLEAR</button>
+                  <button class="kp-key" data-kp-digit="0" type="button">0</button>
+                  <button class="kp-key kp-enter" id="btn-kp-enter" type="button">ENTER</button>
+                </div>
+              </div>
+              <div id="keypad-feedback" class="instrument-feedback" aria-live="polite">Enter the 4-digit archive code (or use keyboard 0–9).</div>
+            </div>
+          </section>
+
+          <!-- Win Overlay Panel -->
+          <section id="panel-win" class="modal-panel win-panel hidden" aria-labelledby="win-title">
+            <div class="win-medallion" aria-hidden="true">✦</div>
+            <span class="panel-kicker">WORKSHOP UNSEALED</span>
+            <h2 id="win-title">Escaped the Archive</h2>
+            <p class="win-story">
+              The heavy brass bolts retract with a resonant chime. Warm lantern light pours in from the rain-washed courtyard—you have solved H. Vance's midnight lockwork and stepped free into the night.
+            </p>
+            <div class="win-stats">
+              <div class="stat-box">
+                <span class="stat-label">COMPLETION TIME</span>
+                <strong id="win-time">00:00</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">CLICKS &amp; MOVES</span>
+                <strong id="win-moves">0</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">LOCKS OPENED</span>
+                <strong>3 / 3</strong>
+              </div>
+            </div>
+            <div class="win-actions">
+              <button id="btn-play-again" class="brass-btn primary-action" type="button">Play Again</button>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Narration Line & Inventory Bar -->
+    <footer id="bottom-tray">
+      <div id="message-bar" role="status" aria-live="polite">
+        <span class="message-bullet" aria-hidden="true">◆</span>
+        <span id="message-text">Rain hammers the windowpanes. The workshop door is bolted—inspect the room to find your way out.</span>
+      </div>
+
+      <section id="inventory-bar" aria-label="Inventory">
+        <div class="inventory-label">
+          <span class="inv-title">INVENTORY</span>
+          <span id="inventory-selected-hint" class="inv-sub">Click an item to select or read</span>
+        </div>
+        <div id="inventory-slots" class="inventory-slots"></div>
+      </section>
+    </footer>
+  </div>
+
+  <!-- Headless Autotest Verification Element -->
+  <div id="autotest-result" hidden></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
