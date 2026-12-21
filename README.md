@@ -1,5 +1,9 @@
 # The Night Archivist
 
+[![make.fun · best-escape-room-game-20261221-1600](https://make.fun/badge/best-escape-room-game-20261221-1600.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
+[![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/NodaSann/the-night-archivist-escape/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
+[![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/NodaSann/the-night-archivist-escape/reward.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
+
 On a rain-lashed midnight, you find yourself sealed inside the workshop of horologist and archivist H. Vance. Every clue needed to escape lies in plain sight inside this single brass-and-ink-teal room: a jammed regulator clock, a tucked corner of a burgundy rug, a locked writing desk, a riveted floor safe, and rows of colour-coded folios. Piece together the archivist's clues, open all three locks, and step out into the lamplit courtyard.
 
 ## How to Play
