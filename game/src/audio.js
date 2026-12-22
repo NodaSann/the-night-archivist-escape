@@ -1,18 +1,21 @@
 /* ==========================================================================
-   audio.js — Sample-Based WebAudio Player (Real Recordings Only)
-   Plays real Salamander Grand Piano MP3 samples and a crossfade-looped real
-   rain recording via AudioBufferSourceNode. Zero oscillators or synthetic
+   audio.js — Sample-Based WebAudio Player (Rain-Led, Dark Low Piano Mix)
+   Plays a crossfade-looped real rain recording as the primary atmosphere bed
+   and routes low-register Salamander Grand Piano samples (A2–A3) through a
+   1450 Hz lowpass filter at subdued levels. Zero oscillators or synthetic
    noise buffers; gracefully silent if muted or if any asset fails to load.
    ========================================================================== */
 
-const PIANO_NOTES = ['A2', 'C3', 'Ds3', 'Fs3', 'A3', 'C4', 'Ds4', 'Fs4', 'A4', 'C5', 'A5'];
-const KEYPAD_SCALE = ['C3', 'Ds3', 'Fs3', 'A3', 'C4', 'Ds4', 'Fs4', 'A4', 'C5', 'A5'];
-const DS5_RATE_FROM_C5 = Math.pow(2, 3 / 12); // +3 semitones from C5 -> Ds5
+const PIANO_NOTES = ['A2', 'C3', 'Ds3', 'Fs3', 'A3'];
+const KEYPAD_LOW_NOTES = ['A2', 'A2', 'C3', 'C3', 'Ds3', 'Ds3', 'Fs3', 'Fs3', 'A3', 'A3'];
 
 const RAIN_PATH = './assets/rain.mp3';
-const RAIN_GAIN = 0.16;
+const MASTER_GAIN = 0.85;
+const RAIN_GAIN = 0.55;
 const RAIN_CROSSFADE_SEC = 2.5;
-const MASTER_GAIN = 0.72;
+const PIANO_BUS_GAIN = 0.55;
+const PIANO_LOWPASS_HZ = 1450;
+const PIANO_LOWPASS_Q = 0.7;
 const FIRST_CLICK_WINDOW_MS = 450;
 
 export class SoundEngine {
@@ -21,6 +24,8 @@ export class SoundEngine {
     this.ctx = null;
     this.masterGain = null;
     this.rainBus = null;
+    this.pianoFilter = null;
+    this.pianoBus = null;
 
     this.pianoBuffers = new Map();
     this.rainBuffer = null;
@@ -42,13 +47,26 @@ export class SoundEngine {
     if (!this.ctx) {
       try {
         this.ctx = new AudioCtx();
+
         this.masterGain = this.ctx.createGain();
         this.masterGain.gain.value = this.enabled ? MASTER_GAIN : 0.0001;
         this.masterGain.connect(this.ctx.destination);
 
+        // Rain ambience bus leads the room mix
         this.rainBus = this.ctx.createGain();
         this.rainBus.gain.value = 1;
         this.rainBus.connect(this.masterGain);
+
+        // Piano feedback bus darkened through a warm lowpass filter (~1450 Hz)
+        this.pianoFilter = this.ctx.createBiquadFilter();
+        this.pianoFilter.type = 'lowpass';
+        this.pianoFilter.frequency.value = PIANO_LOWPASS_HZ;
+        this.pianoFilter.Q.value = PIANO_LOWPASS_Q;
+
+        this.pianoBus = this.ctx.createGain();
+        this.pianoBus.gain.value = PIANO_BUS_GAIN;
+        this.pianoBus.connect(this.pianoFilter);
+        this.pianoFilter.connect(this.masterGain);
       } catch {
         return null;
       }
@@ -67,7 +85,7 @@ export class SoundEngine {
     return this.ctx;
   }
 
-  /** Fetch and decode all same-origin MP3 recordings once. */
+  /** Fetch and decode same-origin low-register piano samples and rain loop once. */
   async loadAllSamples() {
     if (!this.ctx) return;
     this.loadingStarted = true;
@@ -103,7 +121,7 @@ export class SoundEngine {
     }
   }
 
-  /** Report how many real audio buffers have decoded (useful for verification). */
+  /** Report how many real audio buffers have decoded. */
   getLoadedStatus() {
     return {
       pianoLoaded: this.pianoBuffers.size,
@@ -222,13 +240,12 @@ export class SoundEngine {
   }
 
   /**
-   * Play a single real Salamander Grand Piano sample with smooth envelope.
-   * If called during initial decode on the very first click, replays once ready
-   * within a short freshness window; silently skipped if unavailable.
+   * Play a single low-register Salamander Grand Piano sample through the
+   * lowpass-filtered piano bus with a gentle attack and long dark decay.
    */
-  playNote(noteName, { gain = 0.2, delay = 0, duration = 0.8, rate = 1 } = {}) {
+  playNote(noteName, { gain = 0.08, delay = 0, duration = 1.6 } = {}) {
     const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain || !this.enabled) return;
+    if (!ctx || !this.pianoBus || !this.enabled) return;
 
     const buffer = this.pianoBuffers.get(noteName);
     if (!buffer) {
@@ -239,7 +256,7 @@ export class SoundEngine {
           if (performance.now() - requestedAt <= FIRST_CLICK_WINDOW_MS) {
             const readyBuf = this.pianoBuffers.get(noteName);
             if (readyBuf) {
-              this.triggerBuffer(readyBuf, { gain, delay, duration, rate });
+              this.triggerBuffer(readyBuf, { gain, delay, duration });
             }
           }
         });
@@ -247,102 +264,97 @@ export class SoundEngine {
       return;
     }
 
-    this.triggerBuffer(buffer, { gain, delay, duration, rate });
+    this.triggerBuffer(buffer, { gain, delay, duration });
   }
 
-  /** Low-level AudioBufferSourceNode playback helper. */
-  triggerBuffer(buffer, { gain = 0.2, delay = 0, duration = 0.8, rate = 1 }) {
-    if (!this.ctx || !this.masterGain || !this.enabled) return;
+  /** Low-level AudioBufferSourceNode playback helper routed to pianoBus. */
+  triggerBuffer(buffer, { gain = 0.08, delay = 0, duration = 1.6 }) {
+    if (!this.ctx || !this.pianoBus || !this.enabled) return;
     try {
       const t0 = this.ctx.currentTime + Math.max(0, delay);
       const src = this.ctx.createBufferSource();
       src.buffer = buffer;
-      if (rate !== 1) {
-        src.playbackRate.setValueAtTime(rate, t0);
-      }
 
       const env = this.ctx.createGain();
-      const stopAt = Math.min(duration, buffer.duration / Math.max(0.25, rate));
-      const fadeOutStart = Math.max(0.03, stopAt * 0.55);
+      const stopAt = Math.min(duration, buffer.duration);
+      const fadeOutStart = Math.max(0.06, stopAt * 0.35);
 
       env.gain.setValueAtTime(0.0001, t0);
-      env.gain.linearRampToValueAtTime(gain, t0 + 0.01);
+      env.gain.linearRampToValueAtTime(gain, t0 + 0.022);
       env.gain.setValueAtTime(gain, t0 + fadeOutStart);
-      env.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(0.06, stopAt));
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(0.12, stopAt));
 
       src.connect(env);
-      env.connect(this.masterGain);
+      env.connect(this.pianoBus);
 
       src.start(t0);
-      src.stop(t0 + Math.max(0.08, stopAt) + 0.03);
+      src.stop(t0 + Math.max(0.14, stopAt) + 0.04);
     } catch {
       // Gracefully silent on playback failure
     }
   }
 
   /* ========================================================================
-     Public Game Feedback Methods (Exact API Preserved)
+     Public Game Feedback Methods (Dark, Low-Register, Rain-Led Mix)
      ======================================================================== */
 
-  /** General click: soft low piano touch (A2). */
+  /** General click: barely-there muffled low A2 touch. */
   playClick() {
-    this.playNote('A2', { gain: 0.14, duration: 0.36 });
+    this.playNote('A2', { gain: 0.032, duration: 0.65 });
   }
 
-  /** Rug corner lifted: soft low piano note (C3, no fake foley). */
+  /** Rug corner lifted: quiet low A2 resonance. */
   playRugLift() {
-    this.playNote('C3', { gain: 0.17, duration: 0.52 });
+    this.playNote('A2', { gain: 0.055, duration: 1.05 });
   }
 
-  /** Key or item pickup: bright warm piano interval (C4 + A4). */
+  /** Key or item pickup: subdued low pair (C3 -> A3). */
   playPickup() {
-    this.playNote('C4', { gain: 0.22, delay: 0, duration: 0.85 });
-    this.playNote('A4', { gain: 0.24, delay: 0.075, duration: 1.05 });
+    this.playNote('C3', { gain: 0.095, delay: 0, duration: 1.8 });
+    this.playNote('A3', { gain: 0.09, delay: 0.16, duration: 2.0 });
   }
 
-  /** Desk drawer unlocked: understated low piano pair (A2 -> C3, no fake foley). */
+  /** Desk drawer unlocked: quiet dark interval (A2 -> C3). */
   playDrawerSlide() {
-    this.playNote('A2', { gain: 0.17, delay: 0, duration: 0.65 });
-    this.playNote('C3', { gain: 0.18, delay: 0.09, duration: 0.72 });
+    this.playNote('A2', { gain: 0.08, delay: 0, duration: 1.5 });
+    this.playNote('C3', { gain: 0.085, delay: 0.18, duration: 1.75 });
   }
 
-  /** Safe wheel tick: delicate soft Ds5 piano touch (C5 pitched +3 semitones). */
+  /** Safe wheel tick: near-silent soft low A2 tap. */
   playDialTick() {
-    this.playNote('C5', { gain: 0.08, duration: 0.17, rate: DS5_RATE_FROM_C5 });
+    this.playNote('A2', { gain: 0.024, duration: 0.32 });
   }
 
-  /** Door keypad digit 0-9: ascending real piano notes across the register. */
+  /** Door keypad digits 0-9: very quiet low-register notes (A2..A3). */
   playKeypadBeep(digit = 5) {
-    const idx = Math.max(0, Math.min(KEYPAD_SCALE.length - 1, Number(digit) || 0));
-    this.playNote(KEYPAD_SCALE[idx], { gain: 0.19, duration: 0.48 });
+    const idx = Math.max(0, Math.min(KEYPAD_LOW_NOTES.length - 1, Number(digit) || 0));
+    this.playNote(KEYPAD_LOW_NOTES[idx], { gain: 0.048, duration: 0.78 });
   }
 
-  /** Wrong code / locked latch: low dissonant tritone pair (A2 + Ds3). */
+  /** Wrong code / locked latch: subdued low dissonant tritone (A2 + Ds3). */
   playError() {
-    this.playNote('A2', { gain: 0.22, delay: 0, duration: 0.72 });
-    this.playNote('Ds3', { gain: 0.22, delay: 0.04, duration: 0.72 });
+    this.playNote('A2', { gain: 0.11, delay: 0, duration: 1.35 });
+    this.playNote('Ds3', { gain: 0.105, delay: 0.08, duration: 1.35 });
   }
 
-  /** UV torch reveal: soft ethereal shimmer chord (Fs4 + A4). */
+  /** UV torch reveal: quiet dark low pair (Ds3 + Fs3). */
   playUvHum() {
-    this.playNote('Fs4', { gain: 0.18, delay: 0, duration: 1.35 });
-    this.playNote('A4', { gain: 0.19, delay: 0.065, duration: 1.45 });
+    this.playNote('Ds3', { gain: 0.062, delay: 0, duration: 2.1 });
+    this.playNote('Fs3', { gain: 0.06, delay: 0.18, duration: 2.3 });
   }
 
-  /** Floor safe unlocked: moody minor/diminished arpeggio (C4 Ds4 Fs4 A4). */
+  /** Floor safe unlocked: slow dark staggered low chord (A2 -> C3 -> Fs3). */
   playSuccess() {
-    this.playNote('C4', { gain: 0.22, delay: 0, duration: 1.0 });
-    this.playNote('Ds4', { gain: 0.22, delay: 0.09, duration: 1.05 });
-    this.playNote('Fs4', { gain: 0.23, delay: 0.18, duration: 1.15 });
-    this.playNote('A4', { gain: 0.25, delay: 0.27, duration: 1.4 });
+    this.playNote('A2', { gain: 0.105, delay: 0, duration: 2.5 });
+    this.playNote('C3', { gain: 0.1, delay: 0.25, duration: 2.6 });
+    this.playNote('Fs3', { gain: 0.095, delay: 0.5, duration: 2.8 });
   }
 
-  /** Exit door unsealed: rich rising resolution arpeggio (C3 A3 C4 A4 C5). */
+  /** Exit door unsealed: slow moody low chord resolution (A2 -> C3 -> Fs3 -> A3). */
   playDoorUnlock() {
-    this.playNote('C3', { gain: 0.23, delay: 0, duration: 1.5 });
-    this.playNote('A3', { gain: 0.22, delay: 0.1, duration: 1.5 });
-    this.playNote('C4', { gain: 0.23, delay: 0.2, duration: 1.6 });
-    this.playNote('A4', { gain: 0.24, delay: 0.3, duration: 1.75 });
-    this.playNote('C5', { gain: 0.27, delay: 0.42, duration: 2.1 });
+    this.playNote('A2', { gain: 0.115, delay: 0, duration: 3.1 });
+    this.playNote('C3', { gain: 0.11, delay: 0.25, duration: 3.1 });
+    this.playNote('Fs3', { gain: 0.105, delay: 0.5, duration: 3.2 });
+    this.playNote('A3', { gain: 0.1, delay: 0.75, duration: 3.4 });
   }
 }
