@@ -1005,24 +1005,119 @@ export class WorkshopScene {
 
     // Dark mineral slate chalkboard surface
     const slateGrad = ctx.createLinearGradient(x, y, x + w, y + h);
-    slateGrad.addColorStop(0, '#121e22');
-    slateGrad.addColorStop(0.5, '#0d171a');
-    slateGrad.addColorStop(1, '#091114');
+    slateGrad.addColorStop(0, '#142227');
+    slateGrad.addColorStop(0.5, '#0f1a1e');
+    slateGrad.addColorStop(1, '#0b1417');
     ctx.fillStyle = slateGrad;
     ctx.fillRect(x, y, w, h);
 
-    // Subtle wiped chalk-dust smudges so it authentically reads as a slate board
-    const dust1 = ctx.createRadialGradient(x + 86, y + 66, 4, x + 86, y + 66, 68);
-    dust1.addColorStop(0, 'rgba(205, 224, 228, 0.065)');
-    dust1.addColorStop(1, 'rgba(205, 224, 228, 0)');
-    ctx.fillStyle = dust1;
-    ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
+    // Ghostly erased chalk smudges & sweeping felt-eraser wipe arcs
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + 5, y + 5, w - 10, h - 10);
+    ctx.clip();
 
-    const dust2 = ctx.createRadialGradient(x + 178, y + 92, 4, x + 178, y + 92, 54);
-    dust2.addColorStop(0, 'rgba(185, 212, 220, 0.055)');
-    dust2.addColorStop(1, 'rgba(185, 212, 220, 0)');
-    ctx.fillStyle = dust2;
-    ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
+    const dustPatches = [
+      [x + 62, y + 56, 62, 0.12],
+      [x + 154, y + 54, 70, 0.11],
+      [x + 130, y + 102, 68, 0.10],
+      [x + 56, y + 110, 48, 0.09],
+    ];
+    for (const [dx, dy, dr, da] of dustPatches) {
+      const g = ctx.createRadialGradient(dx, dy, 4, dx, dy, dr);
+      g.addColorStop(0, `rgba(214, 232, 236, ${da})`);
+      g.addColorStop(0.6, `rgba(190, 214, 222, ${da * 0.45})`);
+      g.addColorStop(1, 'rgba(180, 206, 214, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(dx - dr, dy - dr, dr * 2, dr * 2);
+    }
+
+    // Diagonal sweeping eraser streaks across the slate
+    ctx.strokeStyle = 'rgba(218, 234, 238, 0.065)';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(x + 24, y + 84);
+    ctx.quadraticCurveTo(x + 112, y + 40, x + 214, y + 66);
+    ctx.stroke();
+    ctx.lineWidth = 11;
+    ctx.beginPath();
+    ctx.moveTo(x + 38, y + 122);
+    ctx.quadraticCurveTo(x + 132, y + 96, x + 212, y + 114);
+    ctx.stroke();
+
+    // Half-erased circular diagram outline on left (ghostly broken arcs & faint crosshairs)
+    const gcx = x + 46;
+    const gcy = y + 56;
+    ctx.strokeStyle = 'rgba(214, 230, 234, 0.22)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(gcx, gcy, 21, -2.5, -0.35);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(214, 230, 234, 0.14)';
+    ctx.beginPath();
+    ctx.arc(gcx, gcy, 21, 0.45, 2.35);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(214, 230, 234, 0.13)';
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.arc(gcx, gcy, 12, 0, Math.PI * 1.6);
+    ctx.moveTo(gcx - 16, gcy);
+    ctx.lineTo(gcx + 9, gcy);
+    ctx.moveTo(gcx, gcy - 15);
+    ctx.lineTo(gcx, gcy + 12);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Faintest half-wiped chalk scratch lines & fragments on right (not readable as the clue)
+    ctx.strokeStyle = 'rgba(216, 232, 236, 0.17)';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(x + 86, y + 48);
+    ctx.bezierCurveTo(x + 112, y + 45, x + 138, y + 51, x + 168, y + 47);
+    ctx.moveTo(x + 180, y + 48);
+    ctx.lineTo(x + 204, y + 46);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(216, 232, 236, 0.13)';
+    ctx.beginPath();
+    ctx.moveTo(x + 84, y + 58);
+    ctx.quadraticCurveTo(x + 144, y + 61, x + 198, y + 56);
+    ctx.moveTo(x + 98, y + 104);
+    ctx.bezierCurveTo(x + 124, y + 101, x + 150, y + 106, x + 174, y + 102);
+    ctx.moveTo(x + 106, y + 118);
+    ctx.lineTo(x + 156, y + 117);
+    ctx.stroke();
+
+    // Barely-visible chalk fragment glyphs & tiny half-erased book outline
+    ctx.fillStyle = 'rgba(220, 236, 240, 0.18)';
+    ctx.font = 'italic 700 11px Georgia, serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('V—', x + 84, y + 32);
+    ctx.fillStyle = 'rgba(220, 236, 240, 0.14)';
+    ctx.font = 'italic 700 10px Georgia, serif';
+    ctx.fillText('I · II · · ·', x + 152, y + 32);
+    ctx.fillText('+ ?', x + 36, y + 90);
+
+    // Partial erased rectangle trace near bottom-left
+    ctx.strokeStyle = 'rgba(216, 232, 236, 0.15)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x + 20, y + 102);
+    ctx.lineTo(x + 34, y + 102);
+    ctx.lineTo(x + 34, y + 122);
+    ctx.moveTo(x + 20, y + 110);
+    ctx.lineTo(x + 20, y + 124);
+    ctx.lineTo(x + 29, y + 124);
+    ctx.stroke();
+
+    // Fine chalk powder settled right along the bottom ledge
+    const ledgeDust = ctx.createLinearGradient(x, y + h - 16, x, y + h);
+    ledgeDust.addColorStop(0, 'rgba(220, 235, 240, 0)');
+    ledgeDust.addColorStop(1, 'rgba(220, 235, 240, 0.11)');
+    ctx.fillStyle = ledgeDust;
+    ctx.fillRect(x + 6, y + h - 16, w - 12, 14);
+    ctx.restore();
 
     // Carved mahogany frame with brass inner bead
     ctx.strokeStyle = '#3c2414';
@@ -1472,15 +1567,24 @@ export class WorkshopScene {
     const kw = 44;
     const kh = 84;
 
+    // Subtle ambient backlit glow behind the keypad unit so it reads cleanly at thumbnail scale
+    const kpHalo = ctx.createRadialGradient(kx + kw / 2, ky + kh * 0.48, 6, kx + kw / 2, ky + kh * 0.48, 48);
+    kpHalo.addColorStop(0, state.doorUnlocked ? 'rgba(72, 238, 174, 0.24)' : 'rgba(255, 206, 112, 0.2)');
+    kpHalo.addColorStop(1, 'rgba(255, 190, 90, 0)');
+    ctx.fillStyle = kpHalo;
+    ctx.beginPath();
+    ctx.arc(kx + kw / 2, ky + kh * 0.48, 48, 0, Math.PI * 2);
+    ctx.fill();
+
     // Shadow & brass housing
     this.drawBrassPlaque(ctx, kx + kw / 2, ky - 11, 50, 14, 'KEYPAD', 8.5);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
     ctx.fillRect(kx + 3, ky + 4, kw, kh);
 
     const kGrad = ctx.createLinearGradient(kx, ky, kx + kw, ky + kh);
-    kGrad.addColorStop(0, '#e3ba6a');
-    kGrad.addColorStop(0.5, '#9d722b');
-    kGrad.addColorStop(1, '#4f360e');
+    kGrad.addColorStop(0, '#fae09e');
+    kGrad.addColorStop(0.45, '#bd8b36');
+    kGrad.addColorStop(1, '#583b10');
     ctx.fillStyle = kGrad;
     ctx.beginPath();
     ctx.roundRect(kx, ky, kw, kh, 4);
@@ -1489,34 +1593,67 @@ export class WorkshopScene {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
+    // Bright upper-left brass rim specular edge
+    ctx.strokeStyle = 'rgba(255, 246, 204, 0.72)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(kx + 2, ky + kh - 4);
+    ctx.lineTo(kx + 2, ky + 3);
+    ctx.lineTo(kx + kw - 3, ky + 3);
+    ctx.stroke();
+
     // Inner dark faceplate
-    ctx.fillStyle = '#162024';
+    ctx.fillStyle = '#111a1e';
     ctx.fillRect(kx + 4, ky + 4, kw - 8, kh - 8);
 
     // Glowing backlit LCD strip
-    ctx.fillStyle = '#071518';
-    ctx.fillRect(kx + 7, ky + 9, kw - 14, 14);
-    ctx.fillStyle = state.doorUnlocked ? '#4ef2b3' : '#56d1a4';
-    ctx.font = '700 8px monospace';
+    ctx.fillStyle = '#06191d';
+    ctx.fillRect(kx + 6.5, ky + 8.5, kw - 13, 15);
+    ctx.strokeStyle = 'rgba(110, 242, 196, 0.45)';
+    ctx.lineWidth = 0.9;
+    ctx.strokeRect(kx + 6.5, ky + 8.5, kw - 13, 15);
+
+    ctx.fillStyle = state.doorUnlocked ? '#6bffc8' : '#7ef5cc';
+    ctx.shadowColor = '#4ef2b3';
+    ctx.shadowBlur = 7;
+    ctx.font = '800 8.5px monospace';
     ctx.textAlign = 'center';
     ctx.fillText(state.doorUnlocked ? 'OPEN' : '----', kx + kw / 2, ky + 19);
+    ctx.shadowBlur = 0;
 
-    // Status LED pulse (red when locked, emerald when unlocked)
-    const ledPulse = 0.72 + Math.sin(timeSec * 3.5) * 0.25;
-    const ledCol = state.doorUnlocked ? `rgba(56, 224, 158, ${ledPulse})` : `rgba(240, 74, 74, ${ledPulse})`;
+    // Status LED pulse (vivid ruby red when locked, bright emerald when unlocked)
+    const ledPulse = 0.8 + Math.sin(timeSec * 3.5) * 0.2;
+    const ledCol = state.doorUnlocked ? `rgba(74, 248, 178, ${ledPulse})` : `rgba(255, 86, 86, ${ledPulse})`;
     ctx.fillStyle = ledCol;
-    ctx.shadowColor = state.doorUnlocked ? '#38e09e' : '#f04a4a';
-    ctx.shadowBlur = 8;
+    ctx.shadowColor = state.doorUnlocked ? '#4af8b2' : '#ff4d4d';
+    ctx.shadowBlur = 11;
     ctx.beginPath();
-    ctx.arc(kx + kw / 2, ky + 29, 3, 0, Math.PI * 2);
+    ctx.arc(kx + kw / 2, ky + 29.5, 3.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff0f0';
+    ctx.beginPath();
+    ctx.arc(kx + kw / 2 - 0.8, ky + 28.7, 1.1, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    // 3x4 miniature brass button grid
+    // 3x4 illuminated miniature brass button grid with crisp rim highlights
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 3; c++) {
-        ctx.fillStyle = '#d4a652';
-        ctx.fillRect(kx + 8 + c * 10, ky + 37 + r * 10, 7, 7);
+        const bx = kx + 7.5 + c * 10;
+        const by = ky + 36.5 + r * 10;
+        const isClear = r === 3 && c === 0;
+        const isEnter = r === 3 && c === 2;
+
+        ctx.fillStyle = isClear ? '#b84b58' : isEnter ? '#3ca37c' : '#f2ca70';
+        ctx.fillRect(bx, by, 7.6, 7.6);
+
+        // Top specular rim on every keycap so the keypad pops cleanly
+        ctx.fillStyle = isClear ? '#ff9ea8' : isEnter ? '#9effda' : '#fff6d1';
+        ctx.fillRect(bx, by, 7.6, 1.4);
+
+        // Dark bottom bevel for crisp key separation
+        ctx.fillStyle = 'rgba(12, 8, 4, 0.55)';
+        ctx.fillRect(bx, by + 6.4, 7.6, 1.2);
       }
     }
   }
@@ -2324,56 +2461,91 @@ export class WorkshopScene {
       ctx.fillRect(dx - 5, dy + 16, 7, 18);
       ctx.fillRect(dx - 5, dy + dh - 34, 7, 18);
 
-      // Detailed circular combination dial
+      // Detailed circular combination dial with stronger warm brass rim light
       const dialX = dx + 48;
       const dialY = dy + dh / 2 + 2;
-      const dialR = 26;
+      const dialR = 26.5;
+
+      // Subtle ambient brass rim glow around the combination dial
+      const dialGlow = ctx.createRadialGradient(dialX, dialY, dialR - 6, dialX, dialY, dialR + 13);
+      dialGlow.addColorStop(0, 'rgba(255, 218, 128, 0.34)');
+      dialGlow.addColorStop(0.6, 'rgba(240, 188, 86, 0.14)');
+      dialGlow.addColorStop(1, 'rgba(240, 188, 86, 0)');
+      ctx.fillStyle = dialGlow;
+      ctx.beginPath();
+      ctx.arc(dialX, dialY, dialR + 13, 0, Math.PI * 2);
+      ctx.fill();
 
       // Outer knurled brass ring
-      const dRing = ctx.createRadialGradient(dialX - 6, dialY - 6, 4, dialX, dialY, dialR);
-      dRing.addColorStop(0, '#fae09e');
-      dRing.addColorStop(0.65, '#c29038');
-      dRing.addColorStop(1, '#5d3e0f');
+      const dRing = ctx.createRadialGradient(dialX - 7, dialY - 7, 4, dialX, dialY, dialR);
+      dRing.addColorStop(0, '#fff2bf');
+      dRing.addColorStop(0.58, '#d4a042');
+      dRing.addColorStop(1, '#684511');
       ctx.fillStyle = dRing;
       ctx.beginPath();
       ctx.arc(dialX, dialY, dialR, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#140d04';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Crisp upper-left rim specular highlight arc on outer brass bezel
+      ctx.strokeStyle = 'rgba(255, 248, 212, 0.85)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(dialX, dialY, dialR - 1, -Math.PI * 0.9, -Math.PI * 0.15);
       ctx.stroke();
 
       // Inner dark enamel tick track
-      ctx.fillStyle = '#12181c';
+      ctx.fillStyle = '#0d1317';
       ctx.beginPath();
-      ctx.arc(dialX, dialY, dialR - 5, 0, Math.PI * 2);
+      ctx.arc(dialX, dialY, dialR - 4.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // 20 crisp dial tick marks
+      // 20 high-contrast illuminated brass dial tick marks
       for (let i = 0; i < 20; i++) {
-        const a = (i / 20) * Math.PI * 2;
-        ctx.strokeStyle = i % 5 === 0 ? '#ffe194' : 'rgba(230, 210, 165, 0.55)';
-        ctx.lineWidth = i % 5 === 0 ? 1.6 : 1;
+        const a = (i / 20) * Math.PI * 2 - Math.PI / 2;
+        const isMajor = i % 5 === 0;
+        ctx.strokeStyle = isMajor ? '#fff3c4' : 'rgba(245, 218, 148, 0.78)';
+        ctx.lineWidth = isMajor ? 1.9 : 1.05;
         ctx.beginPath();
-        ctx.moveTo(dialX + Math.cos(a) * (dialR - 11), dialY + Math.sin(a) * (dialR - 11));
-        ctx.lineTo(dialX + Math.cos(a) * (dialR - 6), dialY + Math.sin(a) * (dialR - 6));
+        ctx.moveTo(dialX + Math.cos(a) * (dialR - (isMajor ? 10.5 : 8.5)), dialY + Math.sin(a) * (dialR - (isMajor ? 10.5 : 8.5)));
+        ctx.lineTo(dialX + Math.cos(a) * (dialR - 5), dialY + Math.sin(a) * (dialR - 5));
         ctx.stroke();
       }
 
-      // Red alignment pip at top of dial
-      ctx.fillStyle = '#e04f4f';
+      // Crisp miniature cardinal dial numbers (0, 25, 50, 75) on dark enamel track
+      ctx.fillStyle = '#fff1be';
+      ctx.font = '800 5.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('0',  dialX,      dialY - 12.8);
+      ctx.fillText('25', dialX + 12.5, dialY + 0.5);
+      ctx.fillText('50', dialX,      dialY + 13.2);
+      ctx.fillText('75', dialX - 12.5, dialY + 0.5);
+
+      // Vivid red alignment index pip at top of dial
+      ctx.fillStyle = '#ff5c5c';
+      ctx.shadowColor = '#ff4d4d';
+      ctx.shadowBlur = 5;
       ctx.beginPath();
-      ctx.moveTo(dialX, dialY - dialR + 2);
-      ctx.lineTo(dialX - 3.5, dialY - dialR - 5);
-      ctx.lineTo(dialX + 3.5, dialY - dialR - 5);
+      ctx.moveTo(dialX, dialY - dialR + 2.5);
+      ctx.lineTo(dialX - 4, dialY - dialR - 5.5);
+      ctx.lineTo(dialX + 4, dialY - dialR - 5.5);
       ctx.closePath();
       ctx.fill();
+      ctx.shadowBlur = 0;
 
-      // Center brass knob
-      ctx.fillStyle = '#e8bf6a';
+      // Center brass knob with bright specular highlight
+      const knobGrad = ctx.createRadialGradient(dialX - 2.5, dialY - 2.5, 1, dialX, dialY, 8.5);
+      knobGrad.addColorStop(0, '#fff5cc');
+      knobGrad.addColorStop(0.6, '#dfa848');
+      knobGrad.addColorStop(1, '#6b4712');
+      ctx.fillStyle = knobGrad;
       ctx.beginPath();
-      ctx.arc(dialX, dialY, 9, 0, Math.PI * 2);
+      ctx.arc(dialX, dialY, 8.2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#472f09';
+      ctx.strokeStyle = '#3d2807';
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
