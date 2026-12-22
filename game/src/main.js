@@ -653,7 +653,15 @@ function runAutotest() {
 
   autotestResultEl.hidden = false;
   if (doorRes.ok && state.stage === STAGES.ESCAPED) {
-    autotestResultEl.textContent = `ESCAPED | stage=${state.stage} | uv=${state.uvRevealed} | safe=${safeCode} | door=${derivedDoorCode} | moves=${state.moves}`;
+    const baseText = `ESCAPED | stage=${state.stage} | uv=${state.uvRevealed} | safe=${safeCode} | door=${derivedDoorCode} | moves=${state.moves}`;
+    autotestResultEl.textContent = baseText;
+    if (sound.loadPromise) {
+      sound.loadPromise.then(() => {
+        const st = sound.getLoadedStatus();
+        autotestResultEl.dataset.audioLoaded = `${st.totalLoaded}/${st.totalExpected}`;
+        autotestResultEl.textContent = `${baseText} | audio=${st.totalLoaded}/${st.totalExpected}`;
+      });
+    }
   } else {
     autotestResultEl.textContent = `FAILED door unlock | stage=${state.stage}`;
   }

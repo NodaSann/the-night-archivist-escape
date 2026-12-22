@@ -55,15 +55,21 @@ Then open `http://127.0.0.1:8000/` in a desktop Chrome browser.
 ├── screenshots/             # Four 1280x800 JPEG captures of the game
 └── game/
     ├── index.html           # Entry page, HUD, inventory bar, and modal panels
+    ├── assets/              # Bundled local MP3 recordings (Salamander piano + rain)
     └── src/
         ├── style.css        # Brass, parchment, and ink-teal UI styling
-        ├── audio.js         # Synthesized WebAudio sound effects & rain ambience
+        ├── audio.js         # Sample-based WebAudio player (piano notes + crossfaded rain)
         ├── inventory.js     # Item catalog, icon renderer, and inventory bar controller
         ├── puzzles.js       # Game state, stages, hotspot definitions, hints, and logic
         ├── scene.js         # Hand-drawn Canvas 2D workshop renderer and idle animations
         └── main.js          # Input wiring, panels, timer, render loop, shot & autotest modes
 ```
 
+## Audio Credits
+
+- **Piano samples:** Salamander Grand Piano (Yamaha C5) recorded by Alexander Holm, licensed under [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- **Rain ambience:** ["1 Minute Rain (Medium)"](https://freesound.org/people/yzhamua/sounds/188655) by yzhamua, licensed under CC0.
+
 ## Technical Note
 
-Everything in **The Night Archivist** is hand-drawn with HTML5 Canvas 2D and paired with procedurally synthesized WebAudio sound effects (rain ambience, clicks, chimes, drawer slide, safe dial ticks, and door locks). It uses system fonts only and loads zero external assets, libraries, or network requests.
+All visuals in **The Night Archivist** are hand-drawn with HTML5 Canvas 2D using system fonts only. Audio is played back via WebAudio `AudioBufferSourceNode` from locally bundled MP3 recordings (real piano samples and crossfade-looped rain ambience, with zero synthesized oscillators or noise generators). Zero external network requests are made at runtime.
