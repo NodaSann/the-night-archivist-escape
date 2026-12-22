@@ -665,15 +665,15 @@ export class WorkshopScene {
       }
     }
 
-    // Draw the 4 focal numbered coloured spines (bright, high-contrast, crisp gilt numbers!)
+    // Draw the 4 highlighted leather folios with gilt English titles (no digits on spines!)
     for (const sp of BOOK_SPINES) {
       const isHovered = hoveredHotspot && hoveredHotspot.id === sp.id;
       ctx.save();
 
       const sg = ctx.createLinearGradient(sp.x, sp.y, sp.x + sp.w, sp.y);
       sg.addColorStop(0, sp.accent);
-      sg.addColorStop(0.18, sp.hex);
-      sg.addColorStop(0.82, sp.hex);
+      sg.addColorStop(0.16, sp.hex);
+      sg.addColorStop(0.84, sp.hex);
       sg.addColorStop(1, '#120a08');
 
       ctx.fillStyle = sg;
@@ -682,31 +682,38 @@ export class WorkshopScene {
       ctx.fill();
 
       ctx.strokeStyle = isHovered ? '#fff2b8' : '#140c08';
-      ctx.lineWidth = isHovered ? 2.2 : 1.5;
+      ctx.lineWidth = isHovered ? 2.4 : 1.5;
       ctx.stroke();
 
-      // Gilt decorative spine ribs
+      // Raised gilt leather-tooling bands at top and bottom of spine
       ctx.fillStyle = '#f2cc74';
-      ctx.fillRect(sp.x + 2, sp.y + 7, sp.w - 4, 3);
-      ctx.fillRect(sp.x + 2, sp.y + sp.h - 11, sp.w - 4, 3);
+      ctx.fillRect(sp.x + 2, sp.y + 5, sp.w - 4, 2.5);
+      ctx.fillRect(sp.x + 2, sp.y + sp.h - 8, sp.w - 4, 2.5);
 
-      // Dark embossed medallion behind the spine numeral for crystal legibility
+      // Dark embossed vertical title plate for razor-sharp gilt lettering
       const cx = sp.x + sp.w / 2;
-      const cy = sp.y + sp.h * 0.48;
-      ctx.fillStyle = 'rgba(10, 14, 18, 0.72)';
+      const cy = sp.y + sp.h / 2;
+      ctx.fillStyle = 'rgba(10, 12, 16, 0.58)';
       ctx.beginPath();
-      ctx.arc(cx, cy, 12.5, 0, Math.PI * 2);
+      ctx.roundRect(sp.x + 5, sp.y + 11, sp.w - 10, sp.h - 22, 2);
       ctx.fill();
-      ctx.strokeStyle = '#f2cc74';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = 'rgba(242, 204, 116, 0.78)';
+      ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Crisp gilt numeral
-      ctx.fillStyle = '#fff5d1';
-      ctx.font = '800 18px Georgia, serif';
+      // Crisp rotated English title stamped vertically in gold leaf
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-Math.PI / 2);
+      const fontSize = sp.title.length <= 4 ? 11.5 : sp.title.length <= 6 ? 10 : 9.2;
+      ctx.font = `800 ${fontSize}px Georgia, serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(sp.digit, cx, cy + 1);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+      ctx.fillText(sp.title, 0.8, 0.8);
+      ctx.fillStyle = '#fff3cf';
+      ctx.fillText(sp.title, 0, 0);
+      ctx.restore();
 
       ctx.restore();
     }
@@ -985,88 +992,313 @@ export class WorkshopScene {
   }
 
   drawUvWallPanel(ctx, state, timeSec) {
-    const x = 716;
-    const y = 180;
-    const w = 204;
-    const h = 132;
+    const x = 702;
+    const y = 170;
+    const w = 236;
+    const h = 144;
 
     ctx.save();
-    // Ornate architectural Georgian wall moulding (blends richly with the ink-teal wall)
-    const panelBg = ctx.createLinearGradient(x, y, x, y + h);
-    panelBg.addColorStop(0, 'rgba(9, 24, 31, 0.56)');
-    panelBg.addColorStop(1, 'rgba(13, 33, 41, 0.35)');
-    ctx.fillStyle = panelBg;
+
+    // Wall drop shadow behind antique slate board
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.46)';
+    ctx.fillRect(x + 5, y + 6, w, h + 6);
+
+    // Dark mineral slate chalkboard surface
+    const slateGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+    slateGrad.addColorStop(0, '#121e22');
+    slateGrad.addColorStop(0.5, '#0d171a');
+    slateGrad.addColorStop(1, '#091114');
+    ctx.fillStyle = slateGrad;
     ctx.fillRect(x, y, w, h);
 
-    // Subtle striped wallpaper continuity inside the carved moulding
-    ctx.fillStyle = 'rgba(255, 236, 195, 0.025)';
-    for (let sx = x + 12; sx < x + w - 8; sx += 24) {
-      ctx.fillRect(sx, y + 8, 7, h - 16);
-    }
+    // Subtle wiped chalk-dust smudges so it authentically reads as a slate board
+    const dust1 = ctx.createRadialGradient(x + 86, y + 66, 4, x + 86, y + 66, 68);
+    dust1.addColorStop(0, 'rgba(205, 224, 228, 0.065)');
+    dust1.addColorStop(1, 'rgba(205, 224, 228, 0)');
+    ctx.fillStyle = dust1;
+    ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
 
-    // Carved outer & inner wood-and-brass architectural trim
-    ctx.strokeStyle = '#2c1b10';
-    ctx.lineWidth = 4;
+    const dust2 = ctx.createRadialGradient(x + 178, y + 92, 4, x + 178, y + 92, 54);
+    dust2.addColorStop(0, 'rgba(185, 212, 220, 0.055)');
+    dust2.addColorStop(1, 'rgba(185, 212, 220, 0)');
+    ctx.fillStyle = dust2;
+    ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
+
+    // Carved mahogany frame with brass inner bead
+    ctx.strokeStyle = '#3c2414';
+    ctx.lineWidth = 7;
     ctx.strokeRect(x, y, w, h);
-    ctx.strokeStyle = 'rgba(202, 156, 78, 0.36)';
+    ctx.strokeStyle = '#180d07';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(x - 3.5, y - 3.5, w + 7, h + 7);
+    ctx.strokeStyle = 'rgba(218, 174, 92, 0.45)';
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
+
+    // Brass corner rivets on slate frame
+    for (const [rx, ry] of [[x + 1, y + 1], [x + w - 1, y + 1], [x + 1, y + h - 1], [x + w - 1, y + h - 1]]) {
+      ctx.fillStyle = '#d4a34a';
+      ctx.beginPath();
+      ctx.arc(rx, ry, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Bottom wooden chalk tray with white chalk stick & wooden felt eraser
+    ctx.fillStyle = '#4e301c';
+    ctx.fillRect(x - 6, y + h + 2, w + 12, 9);
+    ctx.strokeStyle = '#1a0e07';
     ctx.lineWidth = 1.2;
-    ctx.strokeRect(x + 5, y + 5, w - 10, h - 10);
+    ctx.strokeRect(x - 6, y + h + 2, w + 12, 9);
+    // White chalk stick
+    ctx.fillStyle = '#e7eef0';
+    ctx.fillRect(x + 28, y + h - 2, 24, 4);
+    // Felt blackboard eraser
+    ctx.fillStyle = '#734729';
+    ctx.fillRect(x + w - 62, y + h - 5, 30, 6);
+    ctx.fillStyle = '#2d373b';
+    ctx.fillRect(x + w - 62, y + h + 1, 30, 3);
 
-    // Decorative antique brass corner rosettes
-    const corners = [
-      [x + 11, y + 11], [x + w - 11, y + 11],
-      [x + 11, y + h - 11], [x + w - 11, y + h - 11],
-    ];
-    for (const [cx, cy] of corners) {
-      ctx.fillStyle = 'rgba(204, 156, 72, 0.45)';
-      ctx.beginPath();
-      ctx.arc(cx, cy, 3, 0, Math.PI * 2);
-      ctx.fill();
+    // If previously revealed (but UV torch currently switched off), show a whisper-faint phosphor trace
+    if (state.uvRevealed && !state.uvActive) {
+      ctx.save();
+      ctx.globalAlpha = 0.24;
+      this.drawUvSlateWriting(ctx, x, y, w, h, timeSec, 0.5);
+      ctx.restore();
     }
 
-    if (state.uvRevealed) {
-      // Glowing violet-cyan ultraviolet luminescence revealed on the wall
-      const pulse = 0.88 + Math.sin(timeSec * 2.5) * 0.1;
-      const glow = ctx.createRadialGradient(x + w * 0.58, y + h / 2, 12, x + w * 0.58, y + h / 2, 148);
-      glow.addColorStop(0, `rgba(154, 102, 255, ${0.46 * pulse})`);
-      glow.addColorStop(0.55, `rgba(74, 218, 255, ${0.22 * pulse})`);
-      glow.addColorStop(1, 'rgba(60, 40, 140, 0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(x - 24, y - 18, w + 56, h + 36);
+    ctx.restore();
+  }
 
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#7bf5ff';
-      ctx.shadowColor = '#8f64ff';
-      ctx.shadowBlur = 12;
-      ctx.font = '700 10px monospace';
-      ctx.fillText('IV-FOLIO ORDER', x + w / 2, y + 29);
+  /** Render the glowing handwritten phosphor clues and horological sketch on the slate board. */
+  drawUvSlateWriting(ctx, x, y, w, h, timeSec, intensity = 1) {
+    const pulse = 0.92 + Math.sin(timeSec * 3.0) * 0.08;
+    const alpha = Math.min(1, intensity * pulse);
 
-      const rows = [
-        ['1. EMERALD', '#6ef7c0', y + 52],
-        ['2. CRIMSON', '#ff8796', y + 72],
-        ['3. COBALT',  '#82bcff', y + 92],
-        ['4. AMBER',   '#ffd67a', y + 112],
-      ];
-      ctx.font = '800 12.5px monospace';
-      for (const [txt, col, ry] of rows) {
-        ctx.fillStyle = col;
-        ctx.fillText(txt, x + w / 2, ry);
-      }
-      ctx.shadowBlur = 0;
-    } else {
-      // Subtle ornamental centerpiece motif in deep shadow (hinting at hidden UV space)
-      ctx.strokeStyle = 'rgba(184, 142, 72, 0.14)';
-      ctx.lineWidth = 1;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Luminous violet-cyan surface wash across the slate
+    const wash = ctx.createRadialGradient(x + w * 0.52, y + h * 0.52, 8, x + w * 0.52, y + h * 0.52, 134);
+    wash.addColorStop(0, 'rgba(138, 92, 255, 0.36)');
+    wash.addColorStop(0.55, 'rgba(66, 224, 255, 0.18)');
+    wash.addColorStop(1, 'rgba(60, 40, 140, 0)');
+    ctx.fillStyle = wash;
+    ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
+
+    // --- Left Diagram: Sketched Clock (09:15) + Curved Arrow (+10m) ---
+    const cx = x + 44;
+    const cy = y + 54;
+    ctx.strokeStyle = '#7bf5ff';
+    ctx.shadowColor = '#8f64ff';
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Sketched cardinal ticks & 09:15 hands
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
       ctx.beginPath();
-      ctx.moveTo(x + w / 2 - 42, y + h / 2);
-      ctx.lineTo(x + w / 2 + 42, y + h / 2);
+      ctx.moveTo(cx + Math.cos(a) * 16, cy + Math.sin(a) * 16);
+      ctx.lineTo(cx + Math.cos(a) * 21, cy + Math.sin(a) * 21);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(184, 142, 72, 0.18)';
-      ctx.beginPath();
-      ctx.arc(x + w / 2, y + h / 2, 3.5, 0, Math.PI * 2);
-      ctx.fill();
     }
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx - 12, cy - 2); // ~9 hour hand
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + 15, cy);     // 15 minute hand
+    ctx.stroke();
 
+    // Curved +10m adjustment arc underneath sketched clock
+    ctx.strokeStyle = '#d3a8ff';
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 28, -0.35, 0.82);
+    ctx.stroke();
+    ctx.fillStyle = '#ffd97d';
+    ctx.font = 'italic 800 12px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('+10 min', cx, cy + 40);
+
+    // --- Right Handwritten Clue 1: Safe Formula ---
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#92f8ff';
+    ctx.shadowColor = '#7d52ff';
+    ctx.shadowBlur = 11;
+    ctx.font = 'italic 700 11px Georgia, serif';
+    ctx.fillText('Vance’s Vault Formula:', x + 82, y + 30);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = '#6befff';
+    ctx.shadowBlur = 13;
+    ctx.font = 'italic 800 15px Georgia, serif';
+    ctx.fillText('SAFE = CLOCK + 10m', x + 80, y + 52);
+
+    // Hand-drawn wavy phosphor underline
+    ctx.strokeStyle = '#6ef7c0';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x + 80, y + 59);
+    ctx.quadraticCurveTo(x + 148, y + 63, x + 220, y + 58);
+    ctx.stroke();
+
+    // --- Bottom Handwritten Clue 2: Titled Folios Letter-Count Rule ---
+    // Tiny sketched book icon on bottom left with clean separation
+    const bx = x + 16;
+    const by = y + 104;
+    ctx.strokeStyle = '#6ef7c0';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(bx, by, 16, 22);
+    ctx.beginPath();
+    ctx.moveTo(bx + 4.5, by);
+    ctx.lineTo(bx + 4.5, by + 22);
+    ctx.stroke();
+    ctx.fillStyle = '#ffd97d';
+    ctx.font = '700 9.5px monospace';
+    ctx.fillText('A·B·C→#', bx + 22, by + 15);
+
+    ctx.fillStyle = '#d8c2ff';
+    ctx.shadowColor = '#9b6bff';
+    ctx.shadowBlur = 10;
+    ctx.font = 'italic 800 12px Georgia, serif';
+    ctx.fillText('EXIT: Count letters', x + 108, y + 106);
+    ctx.fillStyle = '#7bf5ff';
+    ctx.fillText('of each titled folio', x + 108, y + 123);
+
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
+  /** Draw the live dimmed-room UV overlay, brass pocket UV torch, and glowing beam cone. */
+  drawUvRevealOverlay(ctx, state, timeSec) {
+    const bx = 702;
+    const by = 170;
+    const bw = 236;
+    const bh = 144;
+    const boardCx = bx + bw * 0.52;
+    const boardCy = by + bh * 0.5;
+
+    ctx.save();
+
+    // 1. Dim the surrounding workshop into deep midnight indigo while keeping the room legible
+    const dimGrad = ctx.createRadialGradient(boardCx, boardCy, 78, boardCx, boardCy, 660);
+    dimGrad.addColorStop(0, 'rgba(10, 8, 30, 0.05)');
+    dimGrad.addColorStop(0.28, 'rgba(6, 10, 26, 0.44)');
+    dimGrad.addColorStop(0.7, 'rgba(4, 8, 20, 0.62)');
+    dimGrad.addColorStop(1, 'rgba(2, 5, 14, 0.72)');
+    ctx.fillStyle = dimGrad;
+    ctx.fillRect(0, 0, SCENE_WIDTH, SCENE_HEIGHT);
+
+    // 2. Re-draw glowing phosphor writing & sketches cleanly ABOVE the dimmed ambient layer
+    this.drawUvSlateWriting(ctx, bx, by, bw, bh, timeSec, 1.0);
+
+    // 3. Volumetric violet-cyan UV glow cone fanning from the torch lens onto the slate board
+    const torchTipX = 674;
+    const torchTipY = 310;
+    const pulse = 0.92 + Math.sin(timeSec * 3.4) * 0.08;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+
+    // Outer wide ultraviolet scatter cone
+    const outerCone = ctx.createLinearGradient(torchTipX, torchTipY, bx + bw + 18, by - 12);
+    outerCone.addColorStop(0, `rgba(175, 118, 255, ${0.72 * pulse})`);
+    outerCone.addColorStop(0.32, `rgba(136, 88, 255, ${0.38 * pulse})`);
+    outerCone.addColorStop(0.75, `rgba(74, 215, 255, ${0.18 * pulse})`);
+    outerCone.addColorStop(1, 'rgba(74, 215, 255, 0)');
+    ctx.fillStyle = outerCone;
+    ctx.beginPath();
+    ctx.moveTo(torchTipX - 6, torchTipY - 8);
+    ctx.lineTo(bx + 26, by - 14);
+    ctx.lineTo(bx + bw + 28, by + 22);
+    ctx.lineTo(bx + bw + 16, by + bh + 18);
+    ctx.lineTo(torchTipX + 8, torchTipY + 7);
+    ctx.closePath();
+    ctx.fill();
+
+    // Inner concentrated violet-cyan core beam
+    const innerCone = ctx.createLinearGradient(torchTipX, torchTipY, bx + bw - 12, by + 34);
+    innerCone.addColorStop(0, `rgba(225, 198, 255, ${0.75 * pulse})`);
+    innerCone.addColorStop(0.45, `rgba(138, 116, 255, ${0.26 * pulse})`);
+    innerCone.addColorStop(1, 'rgba(92, 232, 255, 0)');
+    ctx.fillStyle = innerCone;
+    ctx.beginPath();
+    ctx.moveTo(torchTipX - 3, torchTipY - 5);
+    ctx.lineTo(bx + 76, by + 8);
+    ctx.lineTo(bx + bw - 4, by + bh - 8);
+    ctx.lineTo(torchTipX + 5, torchTipY + 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Radial halo around the UV bulb emitter
+    const emitterGlow = ctx.createRadialGradient(torchTipX, torchTipY, 2, torchTipX, torchTipY, 44);
+    emitterGlow.addColorStop(0, 'rgba(240, 224, 255, 0.95)');
+    emitterGlow.addColorStop(0.4, 'rgba(164, 108, 255, 0.52)');
+    emitterGlow.addColorStop(1, 'rgba(130, 80, 255, 0)');
+    ctx.fillStyle = emitterGlow;
+    ctx.beginPath();
+    ctx.arc(torchTipX, torchTipY, 44, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 4. Hand-drawn Brass Pocket UV Torch resting angled on the upper desk edge
+    ctx.save();
+    ctx.translate(652, 326);
+    ctx.rotate(-0.56);
+
+    // Torch shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 34, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Gunmetal ribbed barrel
+    const barrelGrad = ctx.createLinearGradient(-34, -8, -34, 8);
+    barrelGrad.addColorStop(0, '#4f6470');
+    barrelGrad.addColorStop(0.42, '#9cb5c4');
+    barrelGrad.addColorStop(1, '#1d2930');
+    ctx.fillStyle = barrelGrad;
+    ctx.strokeStyle = '#0d151a';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(-34, -8, 46, 16, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Knurled brass grip rings
+    ctx.fillStyle = '#d4a34a';
+    ctx.fillRect(-22, -8, 4, 16);
+    ctx.fillRect(-13, -8, 4, 16);
+
+    // Flared brass emitter head
+    const headGrad = ctx.createLinearGradient(12, -11, 12, 11);
+    headGrad.addColorStop(0, '#fae09e');
+    headGrad.addColorStop(0.55, '#c49138');
+    headGrad.addColorStop(1, '#5e3f10');
+    ctx.fillStyle = headGrad;
+    ctx.beginPath();
+    ctx.roundRect(12, -11, 15, 22, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing violet crystal lens
+    ctx.fillStyle = '#d8b8ff';
+    ctx.shadowColor = '#a86eff';
+    ctx.shadowBlur = 12;
+    ctx.fillRect(25, -8.5, 4, 17);
+    ctx.shadowBlur = 0;
+
+    // Tiny brass thumb switch
+    ctx.fillStyle = '#ffe08f';
+    ctx.beginPath();
+    ctx.arc(-2, -9, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
     ctx.restore();
   }
 
@@ -1995,51 +2227,82 @@ export class WorkshopScene {
     const dh = sh - 42;
 
     if (state.safeUnlocked) {
-      // Open dark interior chamber with warm brass cubbies
-      const insideGrad = ctx.createLinearGradient(dx, dy, dx + dw, dy + dh);
-      insideGrad.addColorStop(0, '#0a0f12');
-      insideGrad.addColorStop(1, '#1d272c');
+      // Open steel vault chamber illuminated with warm amber interior vault light
+      const insideGrad = ctx.createRadialGradient(dx + dw * 0.5, dy + dh * 0.45, 6, dx + dw * 0.5, dy + dh * 0.5, dw * 0.72);
+      insideGrad.addColorStop(0, '#3d301d');
+      insideGrad.addColorStop(0.55, '#192226');
+      insideGrad.addColorStop(1, '#090e11');
       ctx.fillStyle = insideGrad;
       ctx.fillRect(dx, dy, dw, dh);
-      ctx.strokeStyle = '#d4a34a';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = '#e4ba67';
+      ctx.lineWidth = 1.8;
       ctx.strokeRect(dx, dy, dw, dh);
 
-      // Interior brass shelf, small lockbox & emerald unlocked indicator
-      ctx.fillStyle = '#3b2415';
-      ctx.fillRect(dx + 4, dy + dh * 0.52, dw - 8, 7);
-      ctx.fillStyle = '#7d5a20';
-      ctx.fillRect(dx + 16, dy + dh * 0.65, 44, 24);
-      ctx.strokeStyle = '#e8c16c';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(dx + 16, dy + dh * 0.65, 44, 24);
-      ctx.fillStyle = '#fae09e';
+      // Upper wooden vault shelf with rolled crimson-sealed Ledger Scroll & brass escapement gear
+      ctx.fillStyle = '#472c18';
+      ctx.fillRect(dx + 4, dy + dh * 0.5, dw - 8, 6);
+
+      // Rolled parchment ledger scroll with burgundy wax seal on upper shelf
+      ctx.fillStyle = '#f0dfba';
+      ctx.strokeStyle = '#735325';
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(dx + 38, dy + dh * 0.65 + 12, 2.6, 0, Math.PI * 2);
+      ctx.roundRect(dx + 14, dy + 28, 48, 16, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#9e2636';
+      ctx.fillRect(dx + 34, dy + 27, 7, 18);
+      ctx.beginPath();
+      ctx.arc(dx + 37.5, dy + 36, 4.5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#38d39f';
-      ctx.font = '800 10px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('OPEN', dx + dw / 2, dy + 24);
+      // Gleaming brass escapement gear resting beside ledger
+      this.drawMiniGear(ctx, dx + 88, dy + 36, 11, '#f0c66c');
 
-      // Heavy cast-iron door swung open to the left
-      ctx.fillStyle = '#2a353b';
+      // Lower compartment: riveted brass lockbox + stacked archive tags
+      ctx.fillStyle = '#876022';
+      ctx.fillRect(dx + 14, dy + dh * 0.62, 52, 27);
+      ctx.strokeStyle = '#f2cc74';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(dx + 14, dy + dh * 0.62, 52, 27);
+      ctx.fillStyle = '#ffe59c';
+      ctx.beginPath();
+      ctx.arc(dx + 40, dy + dh * 0.62 + 13, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Stacked parchment cards beside lockbox
+      ctx.fillStyle = '#d9c293';
+      ctx.fillRect(dx + 76, dy + dh * 0.72, 32, 16);
+      ctx.strokeStyle = '#5e411a';
+      ctx.strokeRect(dx + 76, dy + dh * 0.72, 32, 16);
+
+      // Emerald OPEN status tag at top lip of open chamber
+      ctx.fillStyle = '#38d39f';
+      ctx.font = '800 9.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('VAULT OPEN', dx + dw / 2, dy + 15);
+
+      // Heavy cast-iron door swung wide open to the left
+      const openDoorGrad = ctx.createLinearGradient(dx - 44, dy, dx, dy);
+      openDoorGrad.addColorStop(0, '#3e4d56');
+      openDoorGrad.addColorStop(1, '#1c2429');
+      ctx.fillStyle = openDoorGrad;
       ctx.strokeStyle = '#0d1215';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(dx, dy);
-      ctx.lineTo(dx - 38, dy + 12);
-      ctx.lineTo(dx - 38, dy + dh + 10);
+      ctx.lineTo(dx - 44, dy + 12);
+      ctx.lineTo(dx - 44, dy + dh + 12);
       ctx.lineTo(dx, dy + dh);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Exposed brass locking bolts along swung door edge
-      ctx.fillStyle = '#e8c16c';
-      ctx.fillRect(dx - 44, dy + 30, 7, 10);
-      ctx.fillRect(dx - 44, dy + dh - 26, 7, 10);
+      // Three gleaming brass locking bolts along the swung door edge
+      ctx.fillStyle = '#f2cc74';
+      ctx.fillRect(dx - 50, dy + 24, 7, 10);
+      ctx.fillRect(dx - 50, dy + dh * 0.52, 7, 10);
+      ctx.fillRect(dx - 50, dy + dh - 20, 7, 10);
     } else {
       // Closed thick steel door face
       const doorGrad = ctx.createLinearGradient(dx, dy, dx + dw, dy + dh);
@@ -2243,6 +2506,11 @@ export class WorkshopScene {
     vig.addColorStop(1, 'rgba(3, 9, 13, 0.52)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, SCENE_WIDTH, SCENE_HEIGHT);
+
+    // Live in-scene UV torch reveal (dims room + projects glowing violet cone onto slate board)
+    if (state.uvActive) {
+      this.drawUvRevealOverlay(ctx, state, timeSec);
+    }
 
     ctx.restore();
   }

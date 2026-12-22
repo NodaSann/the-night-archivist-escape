@@ -11,6 +11,7 @@ import { ITEM_CATALOG, InventoryBar } from './inventory.js';
 import {
   CLOCK_HOUR,
   CLOCK_MINUTE,
+  SAFE_OFFSET_MINUTES,
   BOOK_SPINES,
   LEDGER_COLOUR_ORDER,
   STAGES,
@@ -49,7 +50,6 @@ const panelBackdropEl = document.getElementById('panel-backdrop');
 const panelEls = {
   note: document.getElementById('panel-note'),
   ledger: document.getElementById('panel-ledger'),
-  uv: document.getElementById('panel-uv'),
   safe: document.getElementById('panel-safe'),
   keypad: document.getElementById('panel-keypad'),
   win: document.getElementById('panel-win'),
@@ -208,6 +208,7 @@ function handleInventoryClick(itemId) {
 
   if (meta.kind === 'document' && meta.panelId) {
     state.selectedItem = null;
+    state.uvActive = false;
     state.activePanel = meta.panelId;
     if (itemId === 'archivist_note') state.noteRead = true;
     if (itemId === 'ledger_page') state.ledgerRead = true;
@@ -215,6 +216,13 @@ function handleInventoryClick(itemId) {
     state.message = `Inspecting ${meta.name}.`;
     playSoundKey('click');
     syncUI();
+    return;
+  }
+
+  // UV Torch can toggle the live in-scene beam onto the slate board directly
+  if (itemId === 'uv_torch') {
+    state.activePanel = null;
+    handleHotspotClick('uv_wall', 820, 240);
     return;
   }
 
@@ -599,19 +607,23 @@ function runAutotest() {
   handleInventoryClick('archivist_note');
   closeActivePanel();
 
-  // 5. Shine the UV Torch on the shadowed wall panel above the desk
-  handleInventoryClick('uv_torch');
-  handleHotspotClick('uv_wall', 810, 240);
-  closeActivePanel();
+  // 5. Shine the UV Torch on the dark slate wall board (live dimmed room + UV cone)
+  handleHotspotClick('uv_wall', 820, 240);
+  if (!state.uvActive || !state.uvRevealed) {
+    autotestResultEl.hidden = false;
+    autotestResultEl.textContent = `FAILED uv reveal | stage=${state.stage}`;
+    return;
+  }
 
-  // 6. Inspect the wall clock and derive the 4-digit HHMM safe combination
+  // 6. Inspect the wall clock and apply the UV board +10 min offset (09:15 + 10m = 09:25)
   handleHotspotClick('wall_clock', 621, 118);
-  const clockCode = `${String(CLOCK_HOUR).padStart(2, '0')}${String(CLOCK_MINUTE).padStart(2, '0')}`;
+  const totalMin = CLOCK_HOUR * 60 + CLOCK_MINUTE + SAFE_OFFSET_MINUTES;
+  const safeCode = `${String(Math.floor(totalMin / 60) % 24).padStart(2, '0')}${String(totalMin % 60).padStart(2, '0')}`;
 
-  // 7. Open the floor safe panel, dial the derived clock digits, and submit OPEN
+  // 7. Open the floor safe panel, dial the derived digits, and submit OPEN
   handleHotspotClick('floor_safe', 350, 520);
   state.safeFocusIndex = 0;
-  for (const ch of clockCode) {
+  for (const ch of safeCode) {
     handleSafeDigitInput(Number(ch));
   }
   const safeRes = handleSafeSubmit();
@@ -621,12 +633,15 @@ function runAutotest() {
     return;
   }
 
-  // 8. Inspect the Ledger Page from inventory & derive door code from bookshelf spines
+  // 8. Inspect the Ledger Page & count letters of each titled folio on the bookshelf
   handleInventoryClick('ledger_page');
   closeActivePanel();
+  for (const sp of BOOK_SPINES) {
+    handleHotspotClick(sp.id, sp.x + 18, sp.y + 40);
+  }
   const derivedDoorCode = LEDGER_COLOUR_ORDER.map((colour) => {
     const spine = BOOK_SPINES.find((b) => b.colourName === colour);
-    return spine ? spine.digit : '';
+    return spine ? String(spine.title.length) : '';
   }).join('');
 
   // 9. Open the exit door keypad, enter derived digits, and submit ENTER
@@ -638,7 +653,7 @@ function runAutotest() {
 
   autotestResultEl.hidden = false;
   if (doorRes.ok && state.stage === STAGES.ESCAPED) {
-    autotestResultEl.textContent = `ESCAPED | stage=${state.stage} | safe=${clockCode} | door=${derivedDoorCode} | moves=${state.moves}`;
+    autotestResultEl.textContent = `ESCAPED | stage=${state.stage} | uv=${state.uvRevealed} | safe=${safeCode} | door=${derivedDoorCode} | moves=${state.moves}`;
   } else {
     autotestResultEl.textContent = `FAILED door unlock | stage=${state.stage}`;
   }

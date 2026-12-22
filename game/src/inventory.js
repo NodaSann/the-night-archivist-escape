@@ -14,8 +14,8 @@ export const ITEM_CATALOG = {
     id: 'uv_torch',
     name: 'UV Torch',
     kind: 'tool',
-    actionLabel: 'Shine on wall',
-    description: 'A pocket ultraviolet brass lamp that exposes phosphor ink in dark places.',
+    actionLabel: 'Shine on board',
+    description: 'A pocket ultraviolet brass lamp that exposes phosphor writing on the slate board.',
   },
   archivist_note: {
     id: 'archivist_note',

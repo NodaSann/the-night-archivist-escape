@@ -497,8 +497,33 @@ body {
   color: #5e4425;
 }
 
+.vault-ledger-panel {
+  width: min(468px, 90%);
+}
+
+.vault-contents-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: linear-gradient(180deg, rgba(66, 42, 14, 0.16) 0%, rgba(66, 42, 14, 0.08) 100%);
+  border-bottom: 1px solid rgba(110, 72, 24, 0.25);
+}
+
+.vault-chip {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  color: #4d2e0f;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(255, 248, 226, 0.72);
+  border: 1px solid rgba(125, 87, 34, 0.42);
+}
+
 .ledger-footnote {
-  font-size: 13px;
+  font-size: 12.5px;
   font-style: italic;
   color: #523b20;
 }

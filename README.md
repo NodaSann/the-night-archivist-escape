@@ -22,14 +22,14 @@ On a rain-lashed midnight, you find yourself sealed inside the workshop of horol
 <summary>Click to reveal full walkthrough and codes</summary>
 
 1. **Rug & Brass Key:** Click the burgundy floor rug to fold back its corner, revealing a **Brass Key**. Click the key to add it to your inventory.
-2. **Desk Drawer:** Use the **Brass Key** on the locked center desk drawer. Inside you recover a **UV Torch** and the **Archivist's Note**, which hints that the floor safe remembers the exact hour and minute the shop closed, and suggests shining violet light above the desk.
-3. **Wall Clock & Floor Safe (`0915`):** Inspect the wall regulator clock—its hands are jammed at **09:15**. Click the floor safe to open the four-wheel brass combination dial, set it to **`0915`**, and press **OPEN**. Inside you find the **Ledger Page**.
-4. **Bookshelf Folios & UV Confirmation (`2794`):** The **Ledger Page** specifies a four-colour order: **Emerald → Crimson → Cobalt → Amber**. Shining the **UV Torch** on the shadowed wall panel above the desk reveals hidden luminescent ink confirming the exact same colour order. Read the gilt numerals printed on those four coloured book spines on the bookshelf:
-   - Emerald = `2`
-   - Crimson = `7`
-   - Cobalt = `9`
-   - Amber = `4`
-5. **Exit Door Keypad (`2794`):** Click the exit door keypad, enter **`2794`**, and press **ENTER**. The door swings open into warm courtyard light.
+2. **Desk Drawer:** Use the **Brass Key** on the locked center desk drawer. Inside you recover a **UV Torch** and the **Archivist's Note**, directing you to shine the violet torch onto the dark slate board above the desk.
+3. **UV Slate Board & Floor Safe (`0925`):** Click the dark slate board above the desk (or click the **UV Torch** in inventory) to dim the workshop and project a live UV beam onto the slate. Glowing phosphor handwriting and sketches reveal two rules: **`SAFE = CLOCK + 10m`** and **`EXIT: Count letters of each titled folio`**. The wall regulator clock is jammed at **09:15**; adding 10 minutes gives **`0925`**. Dial **`0925`** on the floor safe and press **OPEN** to unseal the vault and recover the **Exit Cipher Ledger**.
+4. **Titled Bookshelf Folios (`3764`):** The **Exit Cipher Ledger** gives the colour order **Emerald → Crimson → Cobalt → Amber**. Inspect the four highlighted English-titled leather volumes on the bookshelf and count the letters in each spine title:
+   - Emerald — `ARC` (`3` letters)
+   - Crimson — `ECLIPSE` (`7` letters)
+   - Cobalt — `ZENITH` (`6` letters)
+   - Amber — `HOUR` (`4` letters)
+5. **Exit Door Keypad (`3764`):** Click the exit door keypad, enter **`3764`**, and press **ENTER**. The door swings open into warm courtyard light.
 
 </details>
 
